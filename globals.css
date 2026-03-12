@@ -1,0 +1,36 @@
+import "./globals.css"
+import type { Metadata } from "next"
+import Script from "next/script"
+import { GA_ID } from "./analytics"
+
+export const metadata: Metadata = {
+  title: "SneakerLab",
+  description: "Tienda de calzado deportivo",
+}
+
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  return (
+    <html lang="es">
+      <body>
+        {children}
+        {GA_ID ? (
+          <>
+            <Script
+              src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`}
+              strategy="afterInteractive"
+            />
+            <Script id="google-analytics" strategy="afterInteractive">
+              {`
+                window.dataLayer = window.dataLayer || [];
+                function gtag(){dataLayer.push(arguments);}
+                window.gtag = gtag;
+                gtag('js', new Date());
+                gtag('config', '${GA_ID}', { send_page_view: true });
+              `}
+            </Script>
+          </>
+        ) : null}
+      </body>
+    </html>
+  )
+}

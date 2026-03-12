@@ -1,0 +1,31 @@
+export const GA_ID = process.env.NEXT_PUBLIC_GA_ID || "";
+
+declare global {
+  interface Window {
+    dataLayer?: Record<string, unknown>[];
+    gtag?: (...args: unknown[]) => void;
+    __abAnalyticsQueue?: Array<Record<string, unknown>>;
+    clarity?: (...args: unknown[]) => void;
+  }
+}
+
+export function trackEvent(event: string, payload: Record<string, unknown> = {}) {
+  const body = {
+    event,
+    payload,
+    path: typeof window !== "undefined" ? window.location.pathname : "/",
+    ts: new Date().toISOString(),
+  };
+
+  if (typeof window === "undefined") return;
+
+  window.__abAnalyticsQueue = window.__abAnalyticsQueue || [];
+  window.__abAnalyticsQueue.push(body);
+
+  if (window.gtag && GA_ID) {
+    window.gtag("event", event, payload);
+  }
+
+  window.clarity?.("event", event);
+  console.log("[GA_TRACK]", body);
+}
